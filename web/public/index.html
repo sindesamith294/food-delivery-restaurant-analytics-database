@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Delivery & Restaurant Analytics Database | DBMS Project</title>
+  <meta name="description" content="DBMS project exploring restaurants, menus, customers, orders, delivery partners, and payments using advanced SQL joins, aggregate queries, views, and indexes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Navigation & Brand Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-badge">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">FoodFlow Analytics <span class="brand-sub">DBMS Engine</span></h1>
+        <p class="brand-tagline">Restaurants, Menus, Orders, Logistics & Revenue Intelligence</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="db-pill">
+        <span class="pulse-dot"></span>
+        <span class="db-name">SQLite 3.50 &bull; Relational Mode</span>
+      </div>
+      <div class="header-badge">Focus: Joins &bull; Aggregates &bull; Views &bull; Indexes</div>
+    </div>
+  </header>
+
+  <!-- Navigation Tab Bar -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="tab-dashboard" id="btn-tab-dashboard">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Analytics Dashboard
+    </button>
+    <button class="nav-tab" data-tab="tab-sql-runner" id="btn-tab-sql">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      Live SQL Console
+    </button>
+    <button class="nav-tab" data-tab="tab-browser" id="btn-tab-browser">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      Table Data Browser
+    </button>
+    <button class="nav-tab" data-tab="tab-schema" id="btn-tab-schema">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Schema & ER Explorer
+    </button>
+    <button class="nav-tab" data-tab="tab-docs" id="btn-tab-docs">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      DBMS Focus Guide
+    </button>
+  </nav>
+
+  <main class="main-container">
+    <!-- ===================================================================== -->
+    <!-- TAB 1: EXECUTIVE ANALYTICS DASHBOARD -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-content active">
+      <!-- Metric Cards Grid -->
+      <div class="metrics-grid">
+        <div class="metric-card card-revenue">
+          <div class="metric-header">
+            <span class="metric-title">Total Net Sales</span>
+            <span class="metric-badge accent-green">Gross Sales</span>
+          </div>
+          <div class="metric-value" id="kpi-net-sales">₹0.00</div>
+          <div class="metric-meta" id="kpi-orders-count">0 Delivered Orders</div>
+        </div>
+
+        <div class="metric-card card-commission">
+          <div class="metric-header">
+            <span class="metric-title">Platform Commission</span>
+            <span class="metric-badge accent-amber">Earnings</span>
+          </div>
+          <div class="metric-value" id="kpi-commission">₹0.00</div>
+          <div class="metric-meta">Avg 17.5% Platform Take-Rate</div>
+        </div>
+
+        <div class="metric-card card-peakhour">
+          <div class="metric-header">
+            <span class="metric-title">Peak Ordering Hour</span>
+            <span class="metric-badge accent-orange">Rush Hour</span>
+          </div>
+          <div class="metric-value" id="kpi-peak-hour">--:00 hrs</div>
+          <div class="metric-meta">Highest Demand & Order Volume</div>
+        </div>
+
+        <div class="metric-card card-delivery">
+          <div class="metric-header">
+            <span class="metric-title">Avg Delivery Time</span>
+            <span class="metric-badge accent-indigo">Logistics</span>
+          </div>
+          <div class="metric-value" id="kpi-avg-time">0 mins</div>
+          <div class="metric-meta">Pickup to Doorstep Fulfilment</div>
+        </div>
+      </div>
+
+      <!-- Main Visual Analytics Split -->
+      <div class="analytics-row">
+        <!-- Peak Ordering Hours Chart Card -->
+        <div class="analytics-card flex-2">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-heading">Peak Ordering Hours (24-Hour Distribution)</h2>
+              <p class="card-desc">Hourly order volume showcasing Lunch Rush (12-2 PM) and Dinner Surge (7-10 PM)</p>
+            </div>
+            <span class="tag-pill">Aggregate: strftime('%H')</span>
+          </div>
+          <div class="chart-container" id="peak-hours-chart">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><span class="legend-color legend-lunch"></span> Lunch Rush (12-3 PM)</div>
+            <div class="legend-item"><span class="legend-color legend-dinner"></span> Dinner Peak (7-11 PM)</div>
+            <div class="legend-item"><span class="legend-color legend-snack"></span> Snack Window (3-7 PM)</div>
+            <div class="legend-item"><span class="legend-color legend-night"></span> Late Night (11 PM-4 AM)</div>
+          </div>
+        </div>
+
+        <!-- Top-Selling Dishes Leaderboard Card -->
+        <div class="analytics-card flex-1">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-heading">Top-Selling Dishes</h2>
+              <p class="card-desc">Dishes ranked by total units sold & revenue</p>
+            </div>
+            <div class="filter-pills">
+              <button class="pill-btn active" data-filter="all" id="btn-filter-all">All</button>
+              <button class="pill-btn" data-filter="veg" id="btn-filter-veg">Veg</button>
+              <button class="pill-btn" data-filter="non-veg" id="btn-filter-non-veg">Non-Veg</button>
+            </div>
+          </div>
+          <div class="dishes-list" id="top-dishes-container">
+            <div class="loading-spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restaurant Revenue Scorecard Table Card -->
+      <div class="analytics-card" style="margin-top: 1.5rem;">
+        <div class="card-title-row">
+          <div>
+            <h2 class="card-heading">Restaurant Financial & Operational Scorecard</h2>
+            <p class="card-desc">Orders fulfilled, gross sales, platform commission, and net restaurant payout</p>
+          </div>
+          <div class="search-box">
+            <input type="text" id="restaurant-search" placeholder="Filter by restaurant, city or cuisine...">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="table-restaurants">
+            <thead>
+              <tr>
+                <th>Restaurant Name</th>
+                <th>City</th>
+                <th>Cuisine</th>
+                <th>Orders Placed</th>
+                <th>Delivered</th>
+                <th>Cancellation Rate</th>
+                <th>Net Revenue</th>
+                <th>Commission (Platform)</th>
+                <th>Net Restaurant Payout</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-restaurants">
+              <tr><td colspan="10" class="text-center">Loading restaurant scorecard...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: INTERACTIVE LIVE SQL CONSOLE -->
+    <!-- ===================================================================== -->
+    <section id="tab-sql-runner" class="tab-content">
+      <div class="sql-console-layout">
+        <!-- Preset Queries Library Sidebar -->
+        <aside class="sql-presets-sidebar">
+          <h3 class="sidebar-heading">Pre-Built SQL Queries</h3>
+          <p class="sidebar-desc">Select any query to load into the live console</p>
+          
+          <div class="presets-group">
+            <span class="group-label">Focus 1: Joins & Aggregates</span>
+            <button class="preset-item" data-preset="top_dishes">
+              <span class="preset-name">Top 10 Best-Selling Dishes</span>
+              <span class="preset-meta">Multi-table INNER JOIN + SUM/COUNT</span>
+            </button>
+            <button class="preset-item" data-preset="peak_hours">
+              <span class="preset-name">Peak Ordering Hours (24H)</span>
+              <span class="preset-meta">Date/Time strftime('%H') + GROUP BY</span>
+            </button>
+            <button class="preset-item" data-preset="restaurant_pnl">
+              <span class="preset-name">Restaurant Revenue & Commission</span>
+              <span class="preset-meta">LEFT JOIN + CASE WHEN Aggregation</span>
+            </button>
+            <button class="preset-item" data-preset="signature_dish">
+              <span class="preset-name">Signature Dish per Restaurant</span>
+              <span class="preset-meta">Window Function: DENSE_RANK() OVER</span>
+            </button>
+          </div>
+
+          <div class="presets-group">
+            <span class="group-label">Focus 2: Subqueries & Analytics</span>
+            <button class="preset-item" data-preset="above_city_avg">
+              <span class="preset-name">Above City-Average Restaurants</span>
+              <span class="preset-meta">Correlated Subquery + HAVING clause</span>
+            </button>
+            <button class="preset-item" data-preset="customer_rfm">
+              <span class="preset-name">Customer RFM & Loyalty Tiers</span>
+              <span class="preset-meta">Recency, Frequency, Monetary spend</span>
+            </button>
+            <button class="preset-item" data-preset="delivery_speed">
+              <span class="preset-name">Delivery Fleet Efficiency</span>
+              <span class="preset-meta">Epoch timestamp diff (Transit mins)</span>
+            </button>
+            <button class="preset-item" data-preset="order_journey">
+              <span class="preset-name">Full 5-Table Order Journey</span>
+              <span class="preset-meta">Orders + Customers + Riders + Payments</span>
+            </button>
+          </div>
+
+          <div class="presets-group">
+            <span class="group-label">Focus 3: Views & Indexes</span>
+            <button class="preset-item" data-preset="query_views">
+              <span class="preset-name">Query Database Views</span>
+              <span class="preset-meta">SELECT * FROM v_top_selling_dishes</span>
+            </button>
+            <button class="preset-item" data-preset="explain_plan">
+              <span class="preset-name">EXPLAIN QUERY PLAN (Index Scan)</span>
+              <span class="preset-meta">Demonstrates B-Tree index utilization</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Editor & Results Section -->
+        <div class="sql-main-panel">
+          <div class="editor-header">
+            <div class="editor-title">
+              <svg class="code-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>SQL Query Editor</span>
+            </div>
+            <div class="editor-actions">
+              <button class="btn btn-secondary" id="btn-format-sql">Clear</button>
+              <button class="btn btn-primary" id="btn-run-sql">
+                <svg class="run-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Execute Query (Ctrl+Enter)
+              </button>
+            </div>
+          </div>
+
+          <textarea id="sql-input" spellcheck="false" placeholder="Write or paste your SQL query here..."></textarea>
+
+          <!-- Execution Stats Strip -->
+          <div class="sql-stats-bar">
+            <div class="stat-item"><span class="stat-label">Status:</span> <span id="sql-status" class="status-ready">Ready</span></div>
+            <div class="stat-item"><span class="stat-label">Execution Time:</span> <span id="sql-time">0.00 ms</span></div>
+            <div class="stat-item"><span class="stat-label">Rows Returned:</span> <span id="sql-rows-count">0</span></div>
+            <div class="stat-right">
+              <button class="btn-text" id="btn-export-csv" disabled>Export to CSV</button>
+            </div>
+          </div>
+
+          <!-- Query Results Grid -->
+          <div class="table-responsive sql-results-wrapper">
+            <table class="data-table" id="table-sql-results">
+              <thead id="thead-sql-results">
+                <tr><th>Execute a query above to inspect tabular results</th></tr>
+              </thead>
+              <tbody id="tbody-sql-results">
+                <tr><td class="text-muted">No data loaded yet. Pick a preset from the sidebar or type a SELECT statement.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: TABLE DATA BROWSER -->
+    <!-- ===================================================================== -->
+    <section id="tab-browser" class="tab-content">
+      <div class="browser-header">
+        <div class="browser-selector-group">
+          <label for="select-browser-table" class="selector-label">Select Table or View:</label>
+          <select id="select-browser-table" class="form-select">
+            <option value="">Loading tables...</option>
+          </select>
+        </div>
+        <div class="browser-search-group">
+          <input type="text" id="browser-search-input" class="search-input" placeholder="Search table rows...">
+          <button class="btn btn-secondary" id="btn-browser-refresh">Refresh</button>
+        </div>
+      </div>
+
+      <div class="browser-meta-strip">
+        <span id="browser-table-info">Showing table data</span>
+        <div class="pagination-controls">
+          <button class="page-btn" id="btn-page-prev">&laquo; Previous</button>
+          <span id="browser-page-indicator">Page 1 of 1</span>
+          <button class="page-btn" id="btn-page-next">Next &raquo;</button>
+        </div>
+      </div>
+
+      <div class="table-responsive browser-table-wrapper">
+        <table class="data-table" id="table-browser-data">
+          <thead id="thead-browser"></thead>
+          <tbody id="tbody-browser">
+            <tr><td class="text-center">Select a table above to view records.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: SCHEMA & ER DIAGRAM EXPLORER -->
+    <!-- ===================================================================== -->
+    <section id="tab-schema" class="tab-content">
+      <div class="schema-overview-banner">
+        <h2>Relational Schema & Entity Relationships</h2>
+        <p>10 Normalized Entities in 3rd Normal Form (3NF) designed for high concurrency, zero data redundancy, and rapid analytics querying.</p>
+      </div>
+
+      <!-- ER Diagram Visual Relationship Card -->
+      <div class="er-diagram-container">
+        <div class="er-visual-wrapper">
+          <div class="er-entity" id="ent-restaurants">
+            <div class="entity-badge">Table</div>
+            <div class="entity-name">restaurants</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> restaurant_id (INTEGER)</li>
+              <li>name (VARCHAR)</li>
+              <li>cuisine_type (VARCHAR)</li>
+              <li>city (VARCHAR)</li>
+              <li>rating (DECIMAL)</li>
+              <li>commission_rate (DECIMAL)</li>
+            </ul>
+          </div>
+
+          <div class="er-connector">&rarr; (1 : N) &rarr;</div>
+
+          <div class="er-entity" id="ent-menu">
+            <div class="entity-badge">Table</div>
+            <div class="entity-name">menu_items</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> item_id (INTEGER)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> restaurant_id (INTEGER)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> category_id (INTEGER)</li>
+              <li>item_name (VARCHAR)</li>
+              <li>price (DECIMAL)</li>
+              <li>is_veg (BOOLEAN)</li>
+            </ul>
+          </div>
+
+          <div class="er-connector">&rarr; (1 : N) &rarr;</div>
+
+          <div class="er-entity" id="ent-order-items">
+            <div class="entity-badge">Associative Table</div>
+            <div class="entity-name">order_items</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> order_item_id (INTEGER)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> order_id (INTEGER)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> item_id (INTEGER)</li>
+              <li>quantity (INTEGER)</li>
+              <li>unit_price (DECIMAL)</li>
+              <li>subtotal (DECIMAL)</li>
+            </ul>
+          </div>
+
+          <div class="er-connector">&larr; (N : 1) &larr;</div>
+
+          <div class="er-entity" id="ent-orders">
+            <div class="entity-badge">Central Transaction Table</div>
+            <div class="entity-name">orders</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> order_id (INTEGER)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> customer_id (INTEGER)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> restaurant_id (INTEGER)</li>
+              <li>order_status (VARCHAR)</li>
+              <li>order_datetime (TIMESTAMP)</li>
+              <li>net_amount (DECIMAL)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="er-secondary-row">
+          <div class="er-entity">
+            <div class="entity-badge">Entity</div>
+            <div class="entity-name">customers</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> customer_id</li>
+              <li>first_name, last_name</li>
+              <li>email, phone</li>
+              <li>loyalty_points</li>
+            </ul>
+          </div>
+
+          <div class="er-connector">&harr; (1:N Orders) &harr;</div>
+
+          <div class="er-entity">
+            <div class="entity-badge">Entity</div>
+            <div class="entity-name">payments</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> payment_id</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> order_id (1:1)</li>
+              <li>payment_method</li>
+              <li>payment_status</li>
+              <li>amount, paid_at</li>
+            </ul>
+          </div>
+
+          <div class="er-connector">&harr; (1:1 Fulfillment) &harr;</div>
+
+          <div class="er-entity">
+            <div class="entity-badge">Entity</div>
+            <div class="entity-name">deliveries</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> delivery_id</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> order_id (1:1)</li>
+              <li class="fk"><span class="field-badge fk-badge">FK</span> partner_id</li>
+              <li>pickup_time, delivered_time</li>
+              <li>distance_km, partner_payout</li>
+            </ul>
+          </div>
+
+          <div class="er-connector">&harr; (N:1 Partner) &harr;</div>
+
+          <div class="er-entity">
+            <div class="entity-badge">Entity</div>
+            <div class="entity-name">delivery_partners</div>
+            <ul class="entity-fields">
+              <li class="pk"><span class="field-badge pk-badge">PK</span> partner_id</li>
+              <li>full_name, phone</li>
+              <li>vehicle_type</li>
+              <li>rating, total_deliveries</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Database Schema Explorer Details -->
+      <div class="schema-cards-grid" id="schema-details-grid">
+        <div class="loading-spinner"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: DBMS FOCUS CONCEPTS GUIDE -->
+    <!-- ===================================================================== -->
+    <section id="tab-docs" class="tab-content">
+      <div class="docs-container">
+        <div class="doc-card">
+          <div class="doc-badge badge-blue">Core Concept 1</div>
+          <h2>SQL Joins in Food Delivery Operations</h2>
+          <p>Relational databases excel at connecting normalized entities. In this project:</p>
+          <ul>
+            <li><strong>INNER JOIN</strong>: Links <code>order_items</code> to <code>menu_items</code>, <code>orders</code>, and <code>restaurants</code> to calculate exact units sold and gross revenues per dish.</li>
+            <li><strong>LEFT OUTER JOIN</strong>: Connects <code>restaurants</code> to <code>orders</code> ensuring restaurants with low or zero orders still appear in financial scorecards.</li>
+            <li><strong>SELF JOIN</strong>: Evaluates market-basket affinities by joining <code>order_items</code> on itself with <code>item_id &lt; item_id</code> to find items co-ordered together.</li>
+            <li><strong>5-Table Multi-Join</strong>: Reconstructs the complete lifecycle: Customer &rarr; Order &rarr; Restaurant &rarr; Delivery Partner &rarr; Payment Gateway.</li>
+          </ul>
+        </div>
+
+        <div class="doc-card">
+          <div class="doc-badge badge-amber">Core Concept 2</div>
+          <h2>Aggregate Queries & Temporal Intelligence</h2>
+          <p>Analytical insights require multi-dimensional grouping:</p>
+          <ul>
+            <li><strong>Temporal Aggregation</strong>: Uses <code>CAST(strftime('%H', order_datetime) AS INTEGER)</code> grouped by hour of the day to identify rush hours (13:00 hrs lunch and 20:00 hrs dinner).</li>
+            <li><strong>Conditional Aggregation</strong>: <code>SUM(CASE WHEN order_status = 'DELIVERED' THEN net_amount ELSE 0 END)</code> extracts valid financial numbers while filtering out cancelled orders in one pass.</li>
+            <li><strong>HAVING Clause</strong>: Filters aggregated groups, such as identifying restaurants with revenue surpassing their city's average sales.</li>
+            <li><strong>Window Functions</strong>: <code>DENSE_RANK() OVER (PARTITION BY restaurant_id ORDER BY units_sold DESC)</code> identifies signature dishes per restaurant without separate queries.</li>
+          </ul>
+        </div>
+
+        <div class="doc-card">
+          <div class="doc-badge badge-green">Core Concept 3</div>
+          <h2>Database Views for Business Intelligence</h2>
+          <p>Views encapsulate complex queries into reusable virtual relations without duplicating physical storage:</p>
+          <ul>
+            <li><code>v_top_selling_dishes</code>: Real-time sales ranking by volume and revenue.</li>
+            <li><code>v_peak_ordering_hours</code>: 24-hour traffic and ticket-size summary.</li>
+            <li><code>v_restaurant_revenue_summary</code>: Financial P&L scorecard with platform commission.</li>
+            <li><code>v_customer_lifetime_value</code>: RFM cohorts and loyalty tiers (Platinum, Gold, Silver).</li>
+            <li><code>v_delivery_partner_performance</code>: Rider transit speed, trip distances, and earnings.</li>
+            <li><code>v_active_orders_tracking</code>: Operational live pipeline monitoring.</li>
+          </ul>
+        </div>
+
+        <div class="doc-card">
+          <div class="doc-badge badge-purple">Core Concept 4</div>
+          <h2>Indexing Strategy & Execution Plans</h2>
+          <p>Without indexing, relational queries degrade from $O(\log N)$ to $O(N)$ full table scans:</p>
+          <ul>
+            <li><strong>Foreign Key Covering Indexes</strong>: <code>idx_orders_customer</code>, <code>idx_orders_restaurant</code>, <code>idx_order_items_item</code> accelerate table joins by 10x to 50x.</li>
+            <li><strong>Composite Indexes</strong>: <code>idx_orders_rest_status_net (restaurant_id, order_status, net_amount)</code> provides index-only scans for financial aggregations.</li>
+            <li><strong>Range Scan Indexes</strong>: <code>idx_orders_datetime</code> optimizes peak hours and date filtering.</li>
+            <li><strong>Validation via EXPLAIN QUERY PLAN</strong>: Verifies that the SQLite query planner uses <code>SEARCH TABLE USING INDEX</code> rather than <code>SCAN TABLE</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-content">
+      <span>Food Delivery &amp; Restaurant Analytics Database &bull; DBMS Project</span>
+      <span class="footer-links">
+        <a href="#tab-dashboard" onclick="document.getElementById('btn-tab-dashboard').click(); return false;">Dashboard</a> &bull;
+        <a href="#tab-sql-runner" onclick="document.getElementById('btn-tab-sql').click(); return false;">SQL Console</a> &bull;
+        <a href="#tab-browser" onclick="document.getElementById('btn-tab-browser').click(); return false;">Table Browser</a> &bull;
+        <a href="#tab-schema" onclick="document.getElementById('btn-tab-schema').click(); return false;">ER Schema</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
