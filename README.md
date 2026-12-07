@@ -1,4 +1,9 @@
-# Food Delivery & Restaurant Analytics Database (DBMS Project)
+# Food Delivery & Restaurant Analytics Database
+
+[![SQL](https://img.shields.io/badge/SQL-Analytics-4479A1?logo=sqlite&logoColor=white)](sql/05_analytics_queries.sql)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An end-to-end relational database management project designed to manage restaurants, menus, customers, orders, delivery partners, and payments, with deep analytical intelligence to uncover **top-selling dishes**, **peak ordering rush hours**, and **restaurant revenue**.
 
@@ -41,7 +46,7 @@ Open **[http://127.0.0.1:5050/](http://127.0.0.1:5050/)** in your web browser.
 ## Project Repository Structure
 
 ```
-dbms food project/
+food-delivery-restaurant-analytics-database/
 ├── sql/
 │   ├── 01_schema.sql                      # DDL: 10 Tables, Constraints, PKs, FKs, Checks
 │   ├── 02_indexes.sql                     # 15 B-Tree & Composite Covering Indexes
@@ -128,7 +133,13 @@ ORDER BY net_revenue DESC;
 
 ## Detailed Documentation Links
 
-- [ER_DIAGRAM.md](file:///c:/Users/ssami/Downloads/dbms%20food%20project/ER_DIAGRAM.md) — Mermaid visual diagram, relational mapping, Normalization proofs (1NF, 2NF, 3NF).
-- [ANALYTICS_REPORT.md](file:///c:/Users/ssami/Downloads/dbms%20food%20project/ANALYTICS_REPORT.md) — Deep dive into join execution paths, subqueries, views, and index explain plans.
-- [01_schema.sql](file:///c:/Users/ssami/Downloads/dbms%20food%20project/sql/01_schema.sql) — Raw DDL script.
-- [05_analytics_queries.sql](file:///c:/Users/ssami/Downloads/dbms%20food%20project/sql/05_analytics_queries.sql) — Full SQL queries suite.
+- [ER_DIAGRAM.md](ER_DIAGRAM.md) — Mermaid visual diagram, relational mapping, Normalization proofs (1NF, 2NF, 3NF).
+- [ANALYTICS_REPORT.md](ANALYTICS_REPORT.md) — Deep dive into join execution paths, subqueries, views, and index explain plans.
+- [sql/01_schema.sql](sql/01_schema.sql) — Raw DDL script.
+- [sql/05_analytics_queries.sql](sql/05_analytics_queries.sql) — Full SQL queries suite.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
