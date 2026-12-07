@@ -5,6 +5,9 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+[Quick Start](#quick-start) • [Architecture](#architecture-and-data-pipeline) • [Repository Structure](#project-repository-structure) • [Core SQL Queries](#core-sql-analytical-queries) • [Documentation](#detailed-documentation-links) • [License](#license)
+
+
 An end-to-end relational database management project designed to manage restaurants, menus, customers, orders, delivery partners, and payments, with deep analytical intelligence to uncover **top-selling dishes**, **peak ordering rush hours**, and **restaurant revenue**.
 
 **Key Technical Focus Areas:**
@@ -17,7 +20,7 @@ An end-to-end relational database management project designed to manage restaura
 
 ---
 
-## Quick Start (3 Steps)
+## Quick Start
 
 ### 1. Initialize and Seed Database
 Runs migrations, enforces foreign keys, builds 15 indexes, compiles 6 views, and loads realistic sample data (12 restaurants, 48 menu items, 25 customers, 15 delivery partners, 62 multi-item orders):
@@ -43,6 +46,39 @@ Open **[http://127.0.0.1:5050/](http://127.0.0.1:5050/)** in your web browser.
 
 ---
 
+---
+
+## Architecture and Data Pipeline
+
+```mermaid
+flowchart LR
+    subgraph SQL["SQL Schema and Analytics Layer"]
+        Schema["01_schema.sql (10 Tables)"]
+        Indexes["02_indexes.sql (15 Indexes)"]
+        Views["03_views.sql (6 BI Views)"]
+        Seed["04_seed_data.sql"]
+        Triggers["06_stored_procedures_triggers.sql"]
+    end
+
+    subgraph Build["Database Engine"]
+        Setup["database/db_setup.py"]
+        SQLite[("database/food_delivery.db")]
+    end
+
+    subgraph Consumers["Analytics Outputs"]
+        CLI["database/run_queries.py (CLI Reports)"]
+        Web["web/server.py (Dashboard and SQL Console)"]
+    end
+
+    Schema --> Setup
+    Indexes --> Setup
+    Views --> Setup
+    Seed --> Setup
+    Triggers --> Setup
+    Setup --> SQLite
+    SQLite --> CLI
+    SQLite --> Web
+```
 ## Project Repository Structure
 
 ```
